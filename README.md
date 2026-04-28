@@ -8,9 +8,10 @@ An agentic file assistant that combines an LLM (via OpenRouter) with local file-
 
     llm_file_assistant/
     ├── fs_tools.py              # Four file-system tool functions
-    ├── llm_file_assistant.py    # Agentic loop + demo queries
+    ├── llm_file_assistant.py    # Agentic loop, CLI entry point
     ├── requirements.txt
     ├── README.md
+    ├── .gitignore
     └── resumes/
         ├── resume_john_doe.txt
         ├── resume_jane_smith.txt
@@ -48,14 +49,24 @@ An agentic file assistant that combines an LLM (via OpenRouter) with local file-
 
 ## Usage
 
-Run all three demo queries back-to-back:
+### Interactive mode (type any query live)
+
+    python llm_file_assistant.py -i
+
+You will see a `You >` prompt. Type a question and press Enter. Type `exit` to quit.
+
+### Single query
+
+    python llm_file_assistant.py -q "Which candidates have experience with Kubernetes?"
+
+### Demo mode (runs 3 preset queries)
 
     python llm_file_assistant.py
 
-Or call `run_agent` directly in your own code:
+### Programmatic use
 
     from llm_file_assistant import run_agent
-    run_agent("Which candidates have experience with Kubernetes?")
+    run_agent("Who has AWS certifications?")
 
 ---
 
@@ -71,58 +82,27 @@ Or call `run_agent` directly in your own code:
 
 ## Example Output
 
-### Query 1 — List all resume files
+    $ python llm_file_assistant.py -q "Who has AWS certifications?"
 
-    Query: List all resume files in the resumes folder.
+    ╭── >> Query ──────────────────────────────╮
+    │ Who has AWS certifications?              │
+    ╰──────────────────────────────────────────╯
+      📂  Listing files in resumes/
+         ✓ 8 item(s) found
+      🔍  Searching resume_alice_kumar.pdf for "AWS"
+         ✓ done
+      🔍  Searching resume_bob_chen.txt for "AWS"
+         ✓ done
+      🔍  Searching resume_carlos_lima.txt for "AWS Certified"
+         ✓ done
 
-    [Tool call] list_files({"directory": ".../resumes"})
-    [Tool result] [
-      {"name": "resume_alice_kumar.pdf",  "size_bytes": 3677},
-      {"name": "resume_bob_chen.txt",     "size_bytes": 2109},
-      {"name": "resume_carlos_lima.txt",  "size_bytes": 2365},
-      {"name": "resume_jane_smith.txt",   "size_bytes": 2034},
-      {"name": "resume_john_doe.txt",     "size_bytes": 2109},
-      {"name": "resume_priya_nair.txt",   "size_bytes": 2164}
-    ]
-
-    Assistant: The resumes folder contains 6 resume files:
-      1. resume_alice_kumar.pdf
-      2. resume_bob_chen.txt
-      3. resume_carlos_lima.txt
-      4. resume_jane_smith.txt
-      5. resume_john_doe.txt
-      6. resume_priya_nair.txt
-
-### Query 2 — Find resumes that mention Python
-
-    Query: Find resumes that mention Python.
-
-    [Tool call] list_files({"directory": ".../resumes"})
-    [Tool call] search_in_file({"filepath": "...resume_john_doe.txt",    "keyword": "Python"})
-    [Tool call] search_in_file({"filepath": "...resume_jane_smith.txt",  "keyword": "Python"})
-    ... (one call per file)
-
-    Assistant: The following resumes mention Python:
-      - resume_alice_kumar.pdf (skills, SaaS platform, fraud detection, data migration)
-      - resume_carlos_lima.txt (infrastructure tooling, automation scripts)
-      - resume_jane_smith.txt  (ML workflows, automation)
-      - resume_john_doe.txt    (ETL pipeline, automation scripts, skills)
-
-    resume_bob_chen.txt and resume_priya_nair.txt do not mention Python.
-
-### Query 3 — Summarise John Doe and write to file
-
-    Query: Read resume_john_doe.txt and write a one-paragraph summary to resumes/summary_john_doe.txt.
-
-    [Tool call] read_file({"filepath": "...resume_john_doe.txt"})
-    [Tool result] {"success": true, "content": "John Doe\nEmail: ...", ...}
-
-    [Tool call] write_file({"filepath": "...summary_john_doe.txt", "content": "John Doe is ..."})
-    [Tool result] {"success": true, "bytes_written": 898}
-
-    Assistant: I've read John Doe's resume and written a one-paragraph summary to
-    resumes/summary_john_doe.txt. The summary highlights his 7 years of full-stack
-    experience, Python expertise, and achievements at Acme Analytics and BrightSoft Solutions.
+    ╭── >> Assistant ──────────────────────────╮
+    │  Candidate    Certification              │
+    │  Bob Chen     AWS Certified Solutions    │
+    │               Architect – Associate      │
+    │  Carlos Lima  AWS Certified DevOps       │
+    │               Engineer – Professional    │
+    ╰──────────────────────────────────────────╯
 
 ---
 
