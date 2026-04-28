@@ -221,14 +221,18 @@ def _handle_api_error(exc: APIError) -> None:
 
 MODEL = "openai/gpt-oss-120b:free"
 
+RESUMES_DIR = str(Path(__file__).parent / "resumes")
+
 SYSTEM_PROMPT = (
     "You are a helpful file assistant. You have access to four tools that let "
     "you interact with the local file system: read_file, list_files, write_file, "
     "and search_in_file.\n\n"
+    f"The resume files you should work with are stored in: {RESUMES_DIR}\n"
+    "Unless the user specifies a different location, always look for files in that directory.\n\n"
     "When answering questions about files:\n"
     "- Always use the tools to retrieve real information rather than guessing.\n"
-    "- When listing files, use the actual directory path provided by the user.\n"
-    "- When searching for keywords, search each file individually.\n"
+    "- When listing or searching resumes, use the resumes directory path above.\n"
+    "- When searching for keywords, search each resume file individually.\n"
     "- Provide clear, concise answers citing the specific file names and content you found."
 )
 
@@ -415,8 +419,6 @@ def run_agent(user_query: str) -> None:
 # ---------------------------------------------------------------------------
 # Demo queries
 # ---------------------------------------------------------------------------
-
-RESUMES_DIR = str(Path(__file__).parent / "resumes")
 
 DEMO_QUERIES: list[str] = [
     f"List all resume files in the '{RESUMES_DIR}' folder.",
