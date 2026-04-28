@@ -6,6 +6,7 @@ write_file, search_in_file) and autonomously decides which tools to call
 to fulfil a natural-language query.
 """
 
+import io
 import json
 import os
 import sys
@@ -14,21 +15,28 @@ from pathlib import Path
 from typing import Any
 
 from openai import APIError, OpenAI, RateLimitError
-from rich.columns import Columns
 from rich.console import Console
 from rich.markdown import Markdown
 from rich.panel import Panel
 from rich.rule import Rule
 from rich.syntax import Syntax
-from rich.text import Text
 
 from fs_tools import list_files, read_file, search_in_file, write_file
 
 # ---------------------------------------------------------------------------
-# Rich console (force colour even when piped; handles Unicode automatically)
+# Wrap stdout with UTF-8 so emojis and Unicode work on Windows cp1252 terminals
 # ---------------------------------------------------------------------------
 
-console = Console(highlight=False, force_terminal=True)
+if hasattr(sys.stdout, "buffer"):
+    sys.stdout = io.TextIOWrapper(
+        sys.stdout.buffer, encoding="utf-8", errors="replace", line_buffering=True
+    )
+
+# ---------------------------------------------------------------------------
+# Rich console
+# ---------------------------------------------------------------------------
+
+console = Console(highlight=False, legacy_windows=False)
 
 # ---------------------------------------------------------------------------
 # Tool definitions (OpenAI function-calling format)
@@ -233,6 +241,26 @@ _TOOL_ICON = {
 }
 
 
+def _tool_status(tool_name: str, tool_input: dict[str, Any]) -> str:
+    """Return a compact human-readable status line for a tool call."""
+    if tool_name == "list_files":
+        d = Path(tool_input.get("directory", ".")).name or "."
+        ext = tool_input.get("extension")
+        suffix = f" ({ext} only)" if ext else ""
+        return f"Listing files in {d}/{suffix}"
+    if tool_name == "read_file":
+        fname = Path(tool_input.get("filepath", "?")).name
+        return f"Reading {fname}"
+    if tool_name == "write_file":
+        fname = Path(tool_input.get("filepath", "?")).name
+        return f"Writing {fname}"
+    if tool_name == "search_in_file":
+        fname = Path(tool_input.get("filepath", "?")).name
+        kw = tool_input.get("keyword", "?")
+        return f'Searching {fname} for "{kw}"'
+    return f"Calling {tool_name}"
+
+
 def run_agent(user_query: str) -> None:
     """
     Run the agentic loop for a single user query.
@@ -270,7 +298,7 @@ def run_agent(user_query: str) -> None:
     console.print(
         Panel(
             f"[bold white]{user_query}[/]",
-            title="[bold blue]◆  Query[/]",
+            title="[bold blue]>> Query[/]",
             border_style="blue",
             padding=(0, 1),
         )
@@ -324,7 +352,7 @@ def run_agent(user_query: str) -> None:
             console.print(
                 Panel(
                     Markdown(message.content or ""),
-                    title="[bold green]◆  Assistant[/]",
+                    title="[bold green]>> Assistant[/]",
                     border_style="green",
                     padding=(0, 1),
                 )
@@ -352,42 +380,20 @@ def run_agent(user_query: str) -> None:
             except json.JSONDecodeError:
                 tool_input = {}
 
-            # Tool call header
-            console.print()
-            console.print(
-                Rule(
-                    f"[bold yellow]{icon}  {tool_name}[/]",
-                    style="yellow",
-                    align="left",
-                )
-            )
-            console.print(
-                Syntax(
-                    json.dumps(tool_input, indent=2),
-                    "json",
-                    theme="monokai",
-                    background_color="default",
-                    word_wrap=True,
-                )
-            )
+            # Compact human-readable status line
+            status_msg = _tool_status(tool_name, tool_input)
+            console.print(f"  {icon}  [dim]{status_msg}[/]")
 
             result = _dispatch_tool(tool_name, tool_input)
 
-            # Tool result
-            result_str = json.dumps(result, indent=2, default=str)
-            preview = result_str[:800] + ("…" if len(result_str) > 800 else "")
-            console.print(
-                Rule("[bold green]✓  Result[/]", style="green", align="left")
-            )
-            console.print(
-                Syntax(
-                    preview,
-                    "json",
-                    theme="monokai",
-                    background_color="default",
-                    word_wrap=True,
-                )
-            )
+            # Show a tiny success/failure indicator
+            if isinstance(result, dict) and result.get("success") is False:
+                err = result.get("error", "unknown error")
+                console.print(f"     [red]✗ {err}[/]")
+            elif isinstance(result, list):
+                console.print(f"     [dim green]✓ {len(result)} item(s) found[/]")
+            else:
+                console.print(f"     [dim green]✓ done[/]")
 
             messages.append(
                 {
