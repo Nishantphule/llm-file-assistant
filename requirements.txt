@@ -1,6 +1,9 @@
 # OpenAI-compatible SDK — used with OpenRouter
 openai
 
+# Beautiful terminal output
+rich
+
 # PDF reading
 pdfplumber
 pypdf

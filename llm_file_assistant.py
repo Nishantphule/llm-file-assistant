@@ -13,13 +13,22 @@ import time
 from pathlib import Path
 from typing import Any
 
-# Ensure Unicode characters print safely on all terminals (e.g. Windows cp1252)
-if hasattr(sys.stdout, "reconfigure"):
-    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-
 from openai import APIError, OpenAI, RateLimitError
+from rich.columns import Columns
+from rich.console import Console
+from rich.markdown import Markdown
+from rich.panel import Panel
+from rich.rule import Rule
+from rich.syntax import Syntax
+from rich.text import Text
 
 from fs_tools import list_files, read_file, search_in_file, write_file
+
+# ---------------------------------------------------------------------------
+# Rich console (force colour even when piped; handles Unicode automatically)
+# ---------------------------------------------------------------------------
+
+console = Console(highlight=False, force_terminal=True)
 
 # ---------------------------------------------------------------------------
 # Tool definitions (OpenAI function-calling format)
@@ -133,40 +142,30 @@ TOOLS: list[dict[str, Any]] = [
 
 
 def _dispatch_tool(tool_name: str, tool_input: dict[str, Any]) -> Any:
-    """
-    Call the appropriate fs_tools function and return its result.
-    Returns a JSON-serialisable value.
-    """
+    """Call the appropriate fs_tools function and return its result."""
     if tool_name == "read_file":
         return read_file(**tool_input)
-
     if tool_name == "list_files":
         return list_files(**tool_input)
-
     if tool_name == "write_file":
         return write_file(**tool_input)
-
     if tool_name == "search_in_file":
         return search_in_file(**tool_input)
-
     return {"error": f"Unknown tool: {tool_name}"}
 
 
 def _call_with_retry(fn, retries: int = 3, base_delay: float = 20.0):
-    """
-    Call fn(), retrying on transient errors (429, 503) with linear backoff.
-    Raises immediately on permanent errors (401, 403, 404).
-    """
+    """Call fn(), retrying on transient errors (429, 503) with linear backoff."""
     for attempt in range(1, retries + 1):
         try:
             return fn()
         except RateLimitError as exc:
             if attempt < retries:
                 delay = base_delay * attempt
-                print(
-                    f"\n[Retry {attempt}/{retries - 1}] Rate limited, "
-                    f"waiting {delay:.0f}s before retry...",
-                    file=sys.stderr,
+                console.print(
+                    f"\n  [bold yellow]⚠  Rate limited.[/] "
+                    f"Retrying in [cyan]{delay:.0f}s[/] "
+                    f"[dim](attempt {attempt}/{retries - 1})[/]"
                 )
                 time.sleep(delay)
             else:
@@ -176,10 +175,10 @@ def _call_with_retry(fn, retries: int = 3, base_delay: float = 20.0):
             is_transient = "503" in err_str or "unavailable" in err_str.lower()
             if is_transient and attempt < retries:
                 delay = base_delay * attempt
-                print(
-                    f"\n[Retry {attempt}/{retries - 1}] Server error, "
-                    f"waiting {delay:.0f}s before retry...",
-                    file=sys.stderr,
+                console.print(
+                    f"\n  [bold yellow]⚠  Server error.[/] "
+                    f"Retrying in [cyan]{delay:.0f}s[/] "
+                    f"[dim](attempt {attempt}/{retries - 1})[/]"
                 )
                 time.sleep(delay)
             else:
@@ -187,27 +186,25 @@ def _call_with_retry(fn, retries: int = 3, base_delay: float = 20.0):
 
 
 def _handle_api_error(exc: APIError) -> None:
-    """Print a user-friendly message for common OpenRouter/OpenAI API errors."""
+    """Print a styled error panel for common API errors."""
     err_str = str(exc)
     if isinstance(exc, RateLimitError) or "429" in err_str:
-        print(
-            "\nERROR: Rate limit reached (429). "
-            "Free-tier quota may be exhausted. Wait a moment and retry.",
-            file=sys.stderr,
+        msg = (
+            "[bold]Rate limit reached (429).[/]\n"
+            "Free-tier quota may be exhausted. Wait a moment and retry.\n"
+            "[dim]https://openrouter.ai/keys[/]"
         )
     elif "401" in err_str or "403" in err_str:
-        print(
-            "\nERROR: API key rejected (401/403). "
-            "Verify OPENROUTER_API_KEY is correct at https://openrouter.ai/keys",
-            file=sys.stderr,
+        msg = (
+            "[bold]API key rejected (401/403).[/]\n"
+            "Verify [cyan]OPENROUTER_API_KEY[/] is correct.\n"
+            "[dim]https://openrouter.ai/keys[/]"
         )
     elif "503" in err_str or "unavailable" in err_str.lower():
-        print(
-            "\nERROR: Model temporarily unavailable (503). Please try again shortly.",
-            file=sys.stderr,
-        )
+        msg = "[bold]Model temporarily unavailable (503).[/]\nPlease try again shortly."
     else:
-        print(f"\nERROR: API error: {exc}", file=sys.stderr)
+        msg = f"[bold]API error:[/]\n{exc}"
+    console.print(Panel(msg, title="[bold red]✗  Error[/]", border_style="red", padding=(0, 1)))
 
 
 # ---------------------------------------------------------------------------
@@ -227,6 +224,14 @@ SYSTEM_PROMPT = (
     "- Provide clear, concise answers citing the specific file names and content you found."
 )
 
+# Icon map for tool names
+_TOOL_ICON = {
+    "read_file": "📄",
+    "list_files": "📂",
+    "write_file": "✏️ ",
+    "search_in_file": "🔍",
+}
+
 
 def run_agent(user_query: str) -> None:
     """
@@ -242,46 +247,59 @@ def run_agent(user_query: str) -> None:
     """
     api_key = os.environ.get("OPENROUTER_API_KEY")
     if not api_key:
-        print(
-            "ERROR: OPENROUTER_API_KEY environment variable is not set.\n"
-            "Set it before running (PowerShell): $env:OPENROUTER_API_KEY = 'sk-or-v1-...'",
-            file=sys.stderr,
+        console.print(
+            Panel(
+                "[bold]OPENROUTER_API_KEY[/] is not set.\n"
+                "Set it first (PowerShell):\n"
+                "  [cyan]$env:OPENROUTER_API_KEY = 'sk-or-v1-...'[/]",
+                title="[bold red]✗  Missing API Key[/]",
+                border_style="red",
+            )
         )
         return
 
-    client = OpenAI(
-        base_url="https://openrouter.ai/api/v1",
-        api_key=api_key,
-    )
+    client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=api_key)
 
     messages: list[dict[str, Any]] = [
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": user_query},
     ]
 
-    print(f"\n{'=' * 60}")
-    print(f"Query: {user_query}")
-    print("=" * 60)
+    # ── Query header ──────────────────────────────────────────────────────
+    console.print()
+    console.print(
+        Panel(
+            f"[bold white]{user_query}[/]",
+            title="[bold blue]◆  Query[/]",
+            border_style="blue",
+            padding=(0, 1),
+        )
+    )
 
     max_iterations = 20
 
     for _ in range(max_iterations):
+
+        # ── Call LLM with a spinner ────────────────────────────────────────
         try:
-            response = _call_with_retry(
-                lambda: client.chat.completions.create(
-                    model=MODEL,
-                    messages=messages,
-                    tools=TOOLS,
-                    tool_choice="auto",
+            with console.status(
+                "[bold cyan]  Thinking…[/]", spinner="dots2", spinner_style="cyan"
+            ):
+                response = _call_with_retry(
+                    lambda: client.chat.completions.create(
+                        model=MODEL,
+                        messages=messages,
+                        tools=TOOLS,
+                        tool_choice="auto",
+                    )
                 )
-            )
         except (APIError, RateLimitError) as exc:
             _handle_api_error(exc)
             return
 
         message = response.choices[0].message
 
-        # Append the assistant turn to the conversation history
+        # Append assistant turn to history
         assistant_msg: dict[str, Any] = {
             "role": "assistant",
             "content": message.content or "",
@@ -300,28 +318,76 @@ def run_agent(user_query: str) -> None:
             ]
         messages.append(assistant_msg)
 
-        # No tool calls → we have the final answer
+        # ── No tool calls → final answer ───────────────────────────────────
         if not message.tool_calls:
-            print("\nAssistant:", (message.content or "").strip())
+            console.print()
+            console.print(
+                Panel(
+                    Markdown(message.content or ""),
+                    title="[bold green]◆  Assistant[/]",
+                    border_style="green",
+                    padding=(0, 1),
+                )
+            )
             return
 
-        # Show any reasoning/text the model emitted alongside tool calls
+        # Show any reasoning text alongside tool calls
         if message.content:
-            print("\n[Thinking]:", message.content)
+            console.print(
+                Panel(
+                    message.content,
+                    title="[bold cyan]💭  Thinking[/]",
+                    border_style="cyan",
+                    padding=(0, 1),
+                )
+            )
 
-        # --- Execute each tool call and append results ---
+        # ── Execute tool calls ─────────────────────────────────────────────
         for tc in message.tool_calls:
             tool_name = tc.function.name
+            icon = _TOOL_ICON.get(tool_name, "🔧")
+
             try:
                 tool_input = json.loads(tc.function.arguments)
             except json.JSONDecodeError:
                 tool_input = {}
 
-            print(f"\n[Tool call] {tool_name}({json.dumps(tool_input, indent=2)})")
+            # Tool call header
+            console.print()
+            console.print(
+                Rule(
+                    f"[bold yellow]{icon}  {tool_name}[/]",
+                    style="yellow",
+                    align="left",
+                )
+            )
+            console.print(
+                Syntax(
+                    json.dumps(tool_input, indent=2),
+                    "json",
+                    theme="monokai",
+                    background_color="default",
+                    word_wrap=True,
+                )
+            )
 
             result = _dispatch_tool(tool_name, tool_input)
 
-            print(f"[Tool result] {json.dumps(result, indent=2, default=str)[:500]}...")
+            # Tool result
+            result_str = json.dumps(result, indent=2, default=str)
+            preview = result_str[:800] + ("…" if len(result_str) > 800 else "")
+            console.print(
+                Rule("[bold green]✓  Result[/]", style="green", align="left")
+            )
+            console.print(
+                Syntax(
+                    preview,
+                    "json",
+                    theme="monokai",
+                    background_color="default",
+                    word_wrap=True,
+                )
+            )
 
             messages.append(
                 {
@@ -331,7 +397,13 @@ def run_agent(user_query: str) -> None:
                 }
             )
 
-    print("\n[Warning] Reached maximum iterations without a final text response.")
+    console.print(
+        Panel(
+            "Reached maximum iterations without a final response.",
+            title="[bold yellow]⚠  Warning[/]",
+            border_style="yellow",
+        )
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -351,8 +423,29 @@ DEMO_QUERIES: list[str] = [
 
 
 if __name__ == "__main__":
+    # ── Intro banner ──────────────────────────────────────────────────────
+    console.print()
+    console.print(
+        Panel(
+            "[bold cyan]LLM File Assistant[/]\n"
+            "[dim]Agentic tool-calling demo  ·  Model: [/][italic]openai/gpt-oss-120b:free[/][dim]  ·  Via OpenRouter[/]",
+            border_style="cyan",
+            padding=(1, 4),
+            expand=False,
+        )
+    )
+    console.print(
+        f"  [dim]Running [bold white]{len(DEMO_QUERIES)}[/] demo queries against "
+        f"[bold white]{len(list(Path(RESUMES_DIR).iterdir()))}[/] files in "
+        f"[bold white]{RESUMES_DIR}[/][/]"
+    )
+
     for i, query in enumerate(DEMO_QUERIES):
         run_agent(query)
-        print()
+        console.print()
         if i < len(DEMO_QUERIES) - 1:
             time.sleep(5)
+
+    # ── Outro ─────────────────────────────────────────────────────────────
+    console.print(Rule("[bold cyan]Demo complete[/]", style="cyan"))
+    console.print()
