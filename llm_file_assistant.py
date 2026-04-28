@@ -9,6 +9,7 @@ to fulfil a natural-language query.
 import json
 import os
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
@@ -292,6 +293,9 @@ DEMO_QUERIES: list[str] = [
 
 
 if __name__ == "__main__":
-    for query in DEMO_QUERIES:
+    for i, query in enumerate(DEMO_QUERIES):
         run_agent(query)
         print()
+        if i < len(DEMO_QUERIES) - 1:
+            print("Waiting 30s before next query to respect rate limits...")
+            time.sleep(30)
