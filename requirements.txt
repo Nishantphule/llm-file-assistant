@@ -1,5 +1,5 @@
-# Google Gemini SDK — LLM integration
-google-genai
+# OpenAI-compatible SDK — used with OpenRouter
+openai
 
 # PDF reading
 pdfplumber
