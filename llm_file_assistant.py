@@ -422,8 +422,8 @@ DEMO_QUERIES: list[str] = [
 ]
 
 
-if __name__ == "__main__":
-    # ── Intro banner ──────────────────────────────────────────────────────
+def _print_banner() -> None:
+    """Print the intro banner."""
     console.print()
     console.print(
         Panel(
@@ -434,18 +434,74 @@ if __name__ == "__main__":
             expand=False,
         )
     )
+
+
+def _run_interactive() -> None:
+    """Interactive REPL — type any query, press Enter to run, Ctrl-C / 'exit' to quit."""
+    _print_banner()
     console.print(
-        f"  [dim]Running [bold white]{len(DEMO_QUERIES)}[/] demo queries against "
-        f"[bold white]{len(list(Path(RESUMES_DIR).iterdir()))}[/] files in "
-        f"[bold white]{RESUMES_DIR}[/][/]"
+        f"  [dim]Working directory: [bold white]{RESUMES_DIR}[/][/]\n"
+        f"  [dim]Type your query and press [bold white]Enter[/]. "
+        f"Type [bold white]exit[/] or press [bold white]Ctrl-C[/] to quit.[/]"
     )
 
-    for i, query in enumerate(DEMO_QUERIES):
-        run_agent(query)
+    while True:
         console.print()
-        if i < len(DEMO_QUERIES) - 1:
-            time.sleep(5)
+        try:
+            query = console.input("[bold magenta]You >[/] ").strip()
+        except (KeyboardInterrupt, EOFError):
+            break
 
-    # ── Outro ─────────────────────────────────────────────────────────────
-    console.print(Rule("[bold cyan]Demo complete[/]", style="cyan"))
+        if not query:
+            continue
+        if query.lower() in {"exit", "quit", "q"}:
+            break
+
+        run_agent(query)
+
     console.print()
+    console.print(Rule("[bold cyan]Session ended[/]", style="cyan"))
+    console.print()
+
+
+if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser(description="LLM File Assistant")
+    parser.add_argument(
+        "-i", "--interactive",
+        action="store_true",
+        help="Start an interactive prompt instead of running demo queries.",
+    )
+    parser.add_argument(
+        "-q", "--query",
+        metavar="QUERY",
+        help="Run a single custom query and exit.",
+    )
+    args = parser.parse_args()
+
+    if args.interactive:
+        _run_interactive()
+
+    elif args.query:
+        _print_banner()
+        run_agent(args.query)
+        console.print()
+
+    else:
+        # ── Demo mode ─────────────────────────────────────────────────────
+        _print_banner()
+        console.print(
+            f"  [dim]Running [bold white]{len(DEMO_QUERIES)}[/] demo queries against "
+            f"[bold white]{len(list(Path(RESUMES_DIR).iterdir()))}[/] files in "
+            f"[bold white]{RESUMES_DIR}[/][/]"
+        )
+
+        for i, query in enumerate(DEMO_QUERIES):
+            run_agent(query)
+            console.print()
+            if i < len(DEMO_QUERIES) - 1:
+                time.sleep(5)
+
+        console.print(Rule("[bold cyan]Demo complete[/]", style="cyan"))
+        console.print()
