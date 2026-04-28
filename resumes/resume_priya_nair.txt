@@ -1,0 +1,44 @@
+Priya Nair
+Email: priya.nair@email.com | Phone: (555) 456-7890 | LinkedIn: linkedin.com/in/priyanair
+Location: Chicago, IL
+
+SUMMARY
+-------
+Frontend-focused software engineer with 4 years of experience crafting performant, accessible
+web applications. Deep expertise in JavaScript and React ecosystems. Enthusiastic about design
+systems, web performance optimisation, and bridging the gap between design and engineering.
+
+SKILLS
+------
+Languages   : JavaScript, TypeScript, HTML5, CSS3, SQL (basic)
+Frameworks  : React, Next.js, Vue 3, Svelte
+State Mgmt  : Redux Toolkit, Zustand, React Query
+Testing     : Jest, React Testing Library, Cypress, Playwright
+Build Tools : Vite, Webpack, ESBuild, Turbopack
+Design      : Figma, Storybook, Tailwind CSS, CSS Modules
+Backend Basics: Node.js, Express, REST APIs
+
+EXPERIENCE
+----------
+Senior Frontend Engineer — DesignForge Labs, Chicago, IL (2022 – Present)
+  • Rebuilt company's design system in React + TypeScript with 120+ components documented
+    in Storybook, adopted by 5 product teams and cutting UI development time by 35 %.
+  • Achieved Lighthouse performance score of 98 for flagship SaaS product by implementing
+    code-splitting, lazy loading, and image optimisation strategies.
+  • Championed accessibility (WCAG 2.1 AA compliance) across all product surfaces through
+    automated Axe audits in CI.
+
+Frontend Engineer — TalentHub, Remote (2021 – 2022)
+  • Developed Next.js SSR application with dynamic routing and ISR, reducing TTFB by 55 %.
+  • Integrated third-party OAuth and SAML SSO flows; wrote comprehensive Playwright e2e tests.
+
+Junior Web Developer — CreativeEdge Agency, Chicago, IL (2020 – 2021)
+  • Delivered pixel-perfect landing pages and micro-interactions in JavaScript and CSS for
+    10+ client brands.
+  • Maintained WordPress and Shopify storefronts with custom JavaScript enhancements.
+
+EDUCATION
+---------
+B.S. Information Technology — DePaul University, Chicago, IL, 2020
+  • Senior Capstone: Progressive Web App for campus event scheduling (React + Firebase)
+  • Google UX Design Certificate (2021)

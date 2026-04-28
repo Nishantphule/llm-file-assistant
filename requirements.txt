@@ -1,0 +1,12 @@
+# Google Gemini SDK — LLM integration
+google-genai
+
+# PDF reading
+pdfplumber
+pypdf
+
+# Word document reading
+python-docx
+
+# PDF generation (used by resumes/create_pdf_resume.py to make a real PDF)
+reportlab

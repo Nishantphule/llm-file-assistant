@@ -1,0 +1,46 @@
+Bob Chen
+Email: bob.chen@email.com | Phone: (555) 345-6789 | Portfolio: bobchen.dev
+Location: New York, NY
+
+SUMMARY
+-------
+Backend engineer specialising in Java and distributed systems with 8 years of professional
+experience. Proven expertise in designing high-availability microservices on the JVM,
+Kafka-driven event architectures, and performance tuning at scale. Holds AWS Solutions
+Architect certification.
+
+SKILLS
+------
+Languages   : Java, Kotlin, Go, SQL
+Frameworks  : Spring Boot, Quarkus, Micronaut, Hibernate
+Messaging   : Apache Kafka, RabbitMQ, AWS SQS
+Databases   : PostgreSQL, Cassandra, MongoDB, Redis
+Cloud       : AWS (ECS, RDS, MSK, CloudFormation), GCP
+DevOps      : Docker, Kubernetes (EKS), Terraform, Jenkins, Gradle
+
+EXPERIENCE
+----------
+Principal Backend Engineer — FinVault Technologies, New York, NY (2020 – Present)
+  • Designed event-driven payment processing system in Java (Spring Boot + Kafka) handling
+    2 M+ transactions/day with 99.99 % uptime SLA.
+  • Led a team of 6 engineers to rewrite a legacy monolith into 12 bounded-context
+    microservices, reducing mean deployment time from 4 hours to 8 minutes.
+  • Implemented zero-downtime database migrations across Cassandra clusters managing 10 TB
+    of financial data.
+
+Senior Software Engineer — CloudMatrix Inc., New York, NY (2017 – 2020)
+  • Built internal platform SDK in Java and Kotlin used by 30+ product squads.
+  • Tuned JVM garbage-collection and thread-pool configurations that cut p99 API latency
+    from 450 ms to 70 ms under peak load.
+  • Introduced contract testing (Pact) across microservices, reducing integration failures
+    in CI by 80 %.
+
+Software Engineer — LogiSync, Boston, MA (2016 – 2017)
+  • Developed REST APIs and batch jobs using Spring MVC and Quartz Scheduler.
+  • Wrote SQL stored procedures for nightly ETL jobs in PostgreSQL.
+
+EDUCATION
+---------
+B.S. Computer Engineering — Northeastern University, 2016
+  • Dean's List (6 of 8 semesters)
+  • AWS Certified Solutions Architect – Associate (2021)

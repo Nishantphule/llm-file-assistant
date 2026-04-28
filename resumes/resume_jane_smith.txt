@@ -1,0 +1,44 @@
+Jane Smith
+Email: jane.smith@email.com | Phone: (555) 234-5678 | GitHub: github.com/janesmith
+Location: Seattle, WA
+
+SUMMARY
+-------
+Data scientist and machine-learning engineer with 5 years of experience transforming raw data
+into actionable insights. Expertise in Python-based ML workflows, statistical modelling, and
+deploying models to production environments. Experienced communicator who bridges the gap
+between technical teams and business stakeholders.
+
+SKILLS
+------
+Languages   : Python, R, SQL
+ML Libraries: TensorFlow, PyTorch, scikit-learn, XGBoost, Hugging Face Transformers
+Data Tools  : pandas, NumPy, Spark, dbt, Airflow
+Databases   : PostgreSQL, Snowflake, BigQuery
+Visualisation: Tableau, Matplotlib, Seaborn, Plotly
+Cloud       : GCP (Vertex AI, BigQuery), AWS SageMaker
+
+EXPERIENCE
+----------
+Data Scientist — NovaTech AI, Seattle, WA (2022 – Present)
+  • Built a customer churn prediction model in Python (XGBoost) that reduced churn rate by 18 %,
+    generating $2 M in additional annual revenue.
+  • Designed and maintained end-to-end ML pipelines on Google Vertex AI with automated
+    retraining and model drift monitoring.
+  • Collaborated with product and engineering teams to A/B-test recommendation algorithms,
+    improving click-through rate by 22 %.
+
+ML Engineer — DataStream Corp., Portland, OR (2020 – 2022)
+  • Fine-tuned BERT-based NLP models (Python / Hugging Face) for sentiment analysis across
+    10 M+ product reviews with 91 % accuracy.
+  • Implemented feature stores using dbt + Snowflake, reducing model training time by 40 %.
+
+Data Analyst — RetailEdge, Remote (2019 – 2020)
+  • Produced weekly executive dashboards in Tableau backed by SQL queries against BigQuery.
+  • Automated reporting pipelines using Python scripts, saving 8 hours of manual work per week.
+
+EDUCATION
+---------
+M.S. Statistics — University of Washington, 2019
+B.S. Mathematics — Oregon State University, 2017
+  • Minor in Computer Science

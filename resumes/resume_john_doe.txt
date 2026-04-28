@@ -1,0 +1,44 @@
+John Doe
+Email: john.doe@email.com | Phone: (555) 123-4567 | LinkedIn: linkedin.com/in/johndoe
+Location: San Francisco, CA
+
+SUMMARY
+-------
+Full-stack software engineer with 7 years of experience building scalable web applications
+and data pipelines. Passionate about Python, open-source development, and cloud-native
+architecture. Strong collaborator with a track record of delivering high-impact projects
+on time and within budget.
+
+SKILLS
+------
+Languages   : Python, JavaScript, TypeScript, SQL
+Frameworks  : Django, FastAPI, React, Node.js
+Databases   : PostgreSQL, MySQL, Redis
+Cloud & DevOps: AWS (EC2, S3, Lambda), Docker, Kubernetes, GitHub Actions
+Other       : REST APIs, GraphQL, Celery, pandas, NumPy, scikit-learn
+
+EXPERIENCE
+----------
+Senior Software Engineer — Acme Analytics, San Francisco, CA (2021 – Present)
+  • Architected a Python-based ETL pipeline processing 50 M+ records/day using Apache Airflow
+    and pandas, reducing data latency from 4 hours to 15 minutes.
+  • Led migration of monolithic Django app to microservices (FastAPI), improving p99 latency
+    by 60 % and cutting infrastructure costs by 35 %.
+  • Mentored a team of 4 junior engineers; introduced code review standards and CI/CD
+    workflows with GitHub Actions and Docker.
+
+Software Engineer — BrightSoft Solutions, Austin, TX (2018 – 2021)
+  • Developed RESTful APIs with Django REST Framework consumed by 200 K+ active users.
+  • Built real-time dashboard using React + WebSockets that reduced customer support tickets
+    by 25 % through better observability.
+  • Wrote Python automation scripts that saved ~15 hours/week of manual data-entry work.
+
+Junior Developer — WebFront Inc., Remote (2017 – 2018)
+  • Maintained and extended JavaScript/Node.js backend services.
+  • Implemented SQL query optimizations that sped up reporting queries by 3×.
+
+EDUCATION
+---------
+B.S. Computer Science — University of Texas at Austin, 2017
+  • GPA: 3.8 / 4.0
+  • Coursework: Algorithms, Operating Systems, Machine Learning, Database Systems

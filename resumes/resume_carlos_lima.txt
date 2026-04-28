@@ -1,0 +1,49 @@
+Carlos Lima
+Email: carlos.lima@email.com | Phone: (555) 567-8901 | GitHub: github.com/carloslima
+Location: Miami, FL
+
+SUMMARY
+-------
+DevOps and cloud infrastructure engineer with 6 years of experience automating deployments,
+managing Kubernetes clusters, and building self-healing infrastructure. Passionate about
+platform engineering, GitOps, and developer experience. Strong scripting skills in Bash
+and Python for infrastructure automation.
+
+SKILLS
+------
+Languages   : Python, Bash, Go (intermediate), HCL (Terraform)
+Container & Orchestration: Docker, Kubernetes, Helm, Argo CD, Flux
+CI/CD       : GitHub Actions, GitLab CI, Jenkins, CircleCI, Tekton
+Cloud       : AWS (EKS, RDS, VPC, IAM, Lambda), Azure (AKS, ARM)
+Monitoring  : Prometheus, Grafana, Loki, Jaeger, Datadog, PagerDuty
+IaC         : Terraform, Pulumi, AWS CDK
+Security    : Vault (HashiCorp), SOPS, OPA/Gatekeeper, Trivy
+
+EXPERIENCE
+----------
+Platform Engineer — SkyNet Logistics, Miami, FL (2021 – Present)
+  • Designed and managed multi-region Kubernetes platform (AWS EKS) serving 80 microservices
+    with 99.95 % availability SLA.
+  • Automated infrastructure provisioning using Terraform modules, reducing new environment
+    spin-up time from 3 days to 45 minutes.
+  • Built internal developer platform (Backstage) integrated with GitHub Actions pipelines,
+    adopted by 60+ engineers across 8 squads.
+  • Wrote Python tooling for automated cost-analysis and right-sizing recommendations,
+    saving ~$180 K annually in cloud spend.
+
+DevOps Engineer — CodeRocket, Remote (2019 – 2021)
+  • Migrated 20+ services from EC2 + Ansible to containerised ECS Fargate deployments with
+    blue-green release strategy.
+  • Implemented secret management with HashiCorp Vault and SOPS, eliminating hard-coded
+    credentials across all repos.
+
+Systems Administrator — MediaPlus Group, Bogotá, Colombia (2018 – 2019)
+  • Managed on-premise Linux servers and wrote Bash/Python automation scripts for log
+    rotation, backup verification, and capacity alerts.
+
+EDUCATION
+---------
+B.S. Systems Engineering — Universidad de los Andes, Bogotá, Colombia, 2018
+  • Certified Kubernetes Administrator (CKA) — 2020
+  • AWS Certified DevOps Engineer – Professional — 2022
+  • HashiCorp Terraform Associate — 2021
